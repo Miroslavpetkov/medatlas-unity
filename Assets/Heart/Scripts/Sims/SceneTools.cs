@@ -39,7 +39,7 @@ namespace MedAtlas.Sims
         {
             // the mini-bar under the part card
             bar = UIKit.Rect("PartTools", canvas, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -340), new Vector2(760, 64));
-            UIKit.PanelImage(bar, new Color(11 / 255f, 18 / 255f, 32 / 255f, 0.85f));
+            UIKit.PanelImage(bar, UIKit.Panel);
             barTitle = UIKit.LabelAt(bar, "", 17, UIKit.TextMain, new Vector2(16, -20), new Vector2(150, 26), UIKit.SemiBold);
             float x = 170;
             foreach (var (label, cmd, w) in new[] { ("Скрий", "hide", 92f), ("Полупрозрачен", "fade", 170f), ("Изолирай", "iso", 118f), ("Фокус", "focus", 92f), ("Покажи всичко", "all", 168f), ("×", "close", 52f) })
@@ -56,7 +56,7 @@ namespace MedAtlas.Sims
             toolBtn.anchorMin = toolBtn.anchorMax = new Vector2(1, 0.5f); toolBtn.pivot = new Vector2(1, 0.5f);
             toolBtn.anchoredPosition = new Vector2(-24, 120);
             panel = UIKit.Rect("ToolsPanel", canvas, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(1, 1), new Vector2(-24, 84), new Vector2(460, 300));
-            UIKit.PanelImage(panel, new Color(11 / 255f, 18 / 255f, 32 / 255f, 0.92f));
+            UIKit.PanelImage(panel, UIKit.Panel);
             UIKit.LabelAt(panel, "Слоеве", 18, UIKit.TextMain, new Vector2(18, -14), new Vector2(200, 26), UIKit.SemiBold);
             peelText = UIKit.LabelAt(panel, "всичко се вижда", 15, UIKit.TextDim, new Vector2(18, -42), new Vector2(424, 22));
             peelSlider = UIKit.Slider(panel, new Vector2(18, 0), new Vector2(424, 26), 0, 1, 0, v => Peel(Mathf.RoundToInt(v)));

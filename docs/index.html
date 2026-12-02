@@ -1,5 +1,6 @@
 <!doctype html><html lang="bg"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Med Simulation 3D · Физиология</title>
 <meta name="claude:viewport-fit-sides" content="cover">
+<script>try{if(localStorage.getItem('medatlas-theme')==='light')document.documentElement.dataset.theme='light'}catch(e){}</script>
 <style>
   /* Full-bleed simulator stage: the Unity canvas fills the screen, a quiet loader sits on top until ready. */
   :root {
@@ -11,9 +12,11 @@
     --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     color-scheme: dark;
   }
+  :root[data-theme='light'] { --bg: #eef2f8; --fg: #0f172a; --dim: #475569; --track: rgba(15,23,42,0.12); color-scheme: light; }
   html, body { height: 100%; }
   body { background: var(--bg); color: var(--fg); font-family: var(--font); overflow: hidden; }
   #stage { position: fixed; inset: 0; background: var(--bg); }
+  :root[data-theme='light'] #loader { background: radial-gradient(900px 600px at 82% -12%, rgba(155,123,255,0.12), transparent 70%), radial-gradient(800px 600px at -8% 4%, rgba(78,161,255,0.1), transparent 70%), var(--bg); }
   #unity-canvas { width: 100%; height: 100%; display: block; background: var(--bg); touch-action: none; outline: none; }
   #loader {
     position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
@@ -39,7 +42,7 @@
   <p id="err" hidden></p>
 </div>
 
-<script src="medphysio.js?v=43"></script>
+<script src="medphysio.js?v=44"></script>
 <script src="Build/heartweb.loader.js?v=40"></script>
 <script>
   (function () {

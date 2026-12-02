@@ -152,6 +152,13 @@ mergeInto(LibraryManager.library, {
   MedPhysio_MarkToggle: function (id, m) {
     return stringToNewUTF8((window.MedPhysio && window.MedPhysio.markToggle) ? window.MedPhysio.markToggle(UTF8ToString(id), UTF8ToString(m)) : '');
   },
+  MedPhysio_Theme: function () {
+    try { return localStorage.getItem('medatlas-theme') === 'light' ? 1 : 0; } catch (e) { return 0; }
+  },
+  MedPhysio_SetTheme: function (light) {
+    try { localStorage.setItem('medatlas-theme', light ? 'light' : 'dark'); } catch (e) { }
+    if (light) document.documentElement.dataset.theme = 'light'; else delete document.documentElement.dataset.theme;
+  },
   MedPhysio_Free: function (p) {
     _free(p);
   }

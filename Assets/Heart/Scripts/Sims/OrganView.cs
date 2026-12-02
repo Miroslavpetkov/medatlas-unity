@@ -13,7 +13,7 @@ namespace MedAtlas.Sims
         {
             {"cortex", new Color(0.86f, 0.70f, 0.68f)}, {"cerebellum", new Color(0.80f, 0.60f, 0.58f)}, {"brainstem", new Color(0.88f, 0.76f, 0.68f)},
             {"deep", new Color(0.92f, 0.82f, 0.72f)}, {"kidney", new Color(0.55f, 0.17f, 0.14f)}, {"ureter", new Color(0.86f, 0.76f, 0.62f)},
-            {"bladder", new Color(0.82f, 0.60f, 0.55f)}, {"artery", new Color(0.72f, 0.11f, 0.10f)}, {"vein", new Color(0.16f, 0.24f, 0.62f)},
+            {"bladder", new Color(0.82f, 0.60f, 0.55f)}, {"artery", new Color(0.851f, 0.220f, 0.227f)}, {"vein", new Color(0.169f, 0.424f, 0.690f)},
             {"gland", new Color(0.86f, 0.66f, 0.32f)}, {"liver", new Color(0.46f, 0.14f, 0.10f)}, {"gallbladder", new Color(0.32f, 0.50f, 0.22f)},
             {"stomach", new Color(0.82f, 0.52f, 0.46f)}, {"pancreas", new Color(0.90f, 0.76f, 0.56f)}, {"spleen", new Color(0.46f, 0.12f, 0.20f)},
             {"parathyroid", new Color(0.82f, 0.60f, 0.30f)}, {"cartilage", new Color(0.86f, 0.86f, 0.80f)}, {"airway", new Color(0.88f, 0.82f, 0.72f)},

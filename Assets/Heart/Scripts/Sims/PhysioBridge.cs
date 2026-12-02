@@ -48,6 +48,8 @@ namespace MedAtlas.Sims
         [DllImport("__Internal")] static extern int MedPhysio_LearnTour(int force);
         [DllImport("__Internal")] static extern IntPtr MedPhysio_Marks();
         [DllImport("__Internal")] static extern IntPtr MedPhysio_MarkToggle(string id, string m);
+        [DllImport("__Internal")] static extern int MedPhysio_Theme();
+        [DllImport("__Internal")] static extern void MedPhysio_SetTheme(int light);
         [DllImport("__Internal")] static extern int MedPhysio_Muscle2dOpen();
         [DllImport("__Internal")] static extern void MedPhysio_Muscle2dFrame(float dt);
         [DllImport("__Internal")] static extern int MedPhysio_MuscleOpen(string tab, int phone);
@@ -105,6 +107,9 @@ namespace MedAtlas.Sims
         public static bool LearnTour(bool force) => MedPhysio_LearnTour(force ? 1 : 0) == 1;
         public static string Marks() => Take(MedPhysio_Marks());
         public static string MarkToggle(string id, string m) => Take(MedPhysio_MarkToggle(id, m));
+        /// <summary>The web's light/dark setting ("medatlas-theme" in the browser, shared with the web version).</summary>
+        public static bool LightTheme() => MedPhysio_Theme() == 1;
+        public static void SetLightTheme(bool light) => MedPhysio_SetTheme(light ? 1 : 0);
         public static bool Muscle2dOpen() => MedPhysio_Muscle2dOpen() == 1;
         public static void Muscle2dFrame(float dt) => MedPhysio_Muscle2dFrame(dt);
         // muscle section (MuscleApp.cs)
@@ -152,6 +157,9 @@ namespace MedAtlas.Sims
         public static bool LearnTour(bool force) => false;
         public static string Marks() => "{}";
         public static string MarkToggle(string id, string m) => "";
+        static bool editorLight;
+        public static bool LightTheme() => editorLight;
+        public static void SetLightTheme(bool light) => editorLight = light;
         public static bool Muscle2dOpen() => false;
         public static void Muscle2dFrame(float dt) { }
         public static int MuscleOpen(string tab, bool phone) => -1;
