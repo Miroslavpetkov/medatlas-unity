@@ -32,6 +32,7 @@ namespace MedAtlas.Sims
         readonly List<(RectTransform rt, string area)> headers = new List<(RectTransform, string)>();
         readonly List<(UIKit.Btn b, string area, float w)> chips = new List<(UIKit.Btn, string, float)>();
         RectTransform allTitle; Text allCount;
+        RectTransform scenTitle; readonly List<(UIKit.Btn b, float w)> scenChips = new List<(UIKit.Btn, float)>();
         string filter = "all";
         bool? portrait; bool dirty = true;
 
@@ -93,6 +94,22 @@ namespace MedAtlas.Sims
                 UIKit.LabelAt(tile, stats[i].Item1, 32, UIKit.TextMain, new Vector2(20, -12), new Vector2(170, 40), UIKit.SemiBold);
                 UIKit.LabelAt(tile, stats[i].Item2, 14, UIKit.TextDim, new Vector2(20, -52), new Vector2(180, 22));
                 statTiles[i] = tile;
+            }
+
+            // clinical scenarios with one tap (as on the web): each opens a model with one of its presets
+            var scen = MiniJson.L(MiniJson.Parse(PhysioBridge.Scenarios() ?? "[]"));
+            if (scen.Count > 0)
+            {
+                scenTitle = UIKit.Rect("ScenTitle", content, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, 1), Vector2.zero, new Vector2(600, 40));
+                UIKit.LabelAt(scenTitle, "Клинични сценарии", 26, UIKit.TextMain, Vector2.zero, new Vector2(300, 36), UIKit.SemiBold);
+                UIKit.LabelAt(scenTitle, "с 1 бутон", 22, UIKit.TextDim, new Vector2(262, -3), new Vector2(200, 32));
+                foreach (var o in scen)
+                {
+                    var sc = MiniJson.O(o); string mid = MiniJson.S(sc, "model"), pre = MiniJson.S(sc, "preset"), label = MiniJson.S(sc, "label");
+                    float w = label.Length * 9.6f + 44;
+                    var b = UIKit.Button(content, label, Vector2.zero, new Vector2(w, 42), () => { SimApp.SelectedPreset = pre; Open(mid); }, 15);
+                    scenChips.Add((b, w));
+                }
             }
 
             // "All models" + filter chips
@@ -222,6 +239,21 @@ namespace MedAtlas.Sims
             }
             hero.anchoredPosition = new Vector2(x0, y); hero.sizeDelta = new Vector2(W, heroH);
             y -= heroH + 34;
+
+            // clinical scenarios
+            if (scenTitle != null)
+            {
+                scenTitle.anchoredPosition = new Vector2(x0 + 4, y); y -= 52;
+                float sx = 0;
+                foreach (var ch in scenChips)
+                {
+                    var rt = ch.b.Button.GetComponent<RectTransform>();
+                    rt.anchorMin = rt.anchorMax = new Vector2(0, 1); rt.pivot = new Vector2(0, 1);
+                    if (sx + ch.w > W) { sx = 0; y -= 52; }
+                    rt.anchoredPosition = new Vector2(x0 + sx, y); sx += ch.w + 10;
+                }
+                y -= 52 + 22;
+            }
 
             // title + chips
             allTitle.anchoredPosition = new Vector2(x0 + 4, y); y -= 52;

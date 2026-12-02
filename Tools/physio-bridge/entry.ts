@@ -5,6 +5,7 @@ import { muscleOpen, muscleAct, muscleView, musclePart, muscleChart, muscleChart
 import { mirrorBuild, mirrorDispose, mirrorFrame, mirrorFrameData, mirrorStructure, mirrorGeom, mirrorIndex, mirrorTex, mirrorFit, mirrorCam, mirrorTool } from './mirror';
 import { setLodBias } from '../medatlas/medAtlas-3D-main/src/core/lod';
 import { partCard } from './partcard';
+import { SCENARIOS } from '../medatlas/medAtlas-3D-main/src/physio/scenarios';
 import { view2dHas, view2dOpen, view2dRect, view2dFrame, view2dClose, view2dPoll, view2dStep } from './view2d';
 
 // The web scenes load real anatomy (real/<topic>.bin, body/…) with relative URLs. The Unity page lives on another
@@ -99,6 +100,12 @@ const m2dHandle = (s: any) => M2D + (s.m.id === 'smooth' ? 1 : 0);
 
 const api = {
   list: () => JSON.stringify(PHYSIO.map((m) => ({ id: m.id, title: bg(m.title), area: m.area, icon: m.icon, summary: bg(m.summary), presets: m.presets.length, charts: m.charts.length + (m.xy?.length ?? 0), controls: m.sliders.length + (m.toggles?.length ?? 0) }))),
+  // clinical scenarios with one tap (web src/physio/scenarios.ts): each an existing preset of an existing model
+  scenarios: () => JSON.stringify(SCENARIOS.map((sc: any) => {
+    const m = PHYSIO.find((x) => x.id === sc.model);
+    const p = m?.presets.find((x: any) => x.id === sc.preset);
+    return m && p ? { model: sc.model, preset: sc.preset, label: bg(sc.label ?? p.label), title: bg(m.title) } : null;
+  }).filter(Boolean)),
   def: (id: string) => JSON.stringify(def(find(id))),
   create: (id: string, valuesJson: string) => {
     const m = find(id);

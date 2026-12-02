@@ -11,6 +11,7 @@ namespace MedAtlas.Sims
         [DllImport("__Internal")] static extern int MedPhysio_Ready();
         [DllImport("__Internal")] static extern IntPtr MedPhysio_List();
         [DllImport("__Internal")] static extern IntPtr MedPhysio_Def(string id);
+        [DllImport("__Internal")] static extern IntPtr MedPhysio_Scenarios();
         [DllImport("__Internal")] static extern int MedPhysio_Create(string id, string values);
         [DllImport("__Internal")] static extern void MedPhysio_Set(int h, string values);
         [DllImport("__Internal")] static extern void MedPhysio_Act(int h, string id);
@@ -52,6 +53,8 @@ namespace MedAtlas.Sims
         public static bool Available => MedPhysio_Ready() == 1;
         public static string List() => Take(MedPhysio_List());
         public static string Def(string id) => Take(MedPhysio_Def(id));
+        /// <summary>Clinical scenarios with one tap: [{model, preset, label, title}] (web physio/scenarios.ts).</summary>
+        public static string Scenarios() => Take(MedPhysio_Scenarios());
         public static int Create(string id, string values) => MedPhysio_Create(id, values);
         public static void Set(int h, string values) => MedPhysio_Set(h, values);
         public static void Act(int h, string id) => MedPhysio_Act(h, id);
@@ -96,6 +99,7 @@ namespace MedAtlas.Sims
         public static bool Available => false;
         public static string List() => "[]";
         public static string Def(string id) => null;
+        public static string Scenarios() => "[]";
         public static int Create(string id, string values) => -1;
         public static void Set(int h, string values) { }
         public static void Act(int h, string id) { }

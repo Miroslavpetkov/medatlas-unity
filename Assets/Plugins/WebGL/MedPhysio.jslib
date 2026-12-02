@@ -5,6 +5,9 @@ mergeInto(LibraryManager.library, {
   MedPhysio_List: function () {
     return stringToNewUTF8(window.MedPhysio.list());
   },
+  MedPhysio_Scenarios: function () {
+    return stringToNewUTF8((window.MedPhysio && window.MedPhysio.scenarios) ? window.MedPhysio.scenarios() : '[]');
+  },
   MedPhysio_Def: function (id) {
     return stringToNewUTF8(window.MedPhysio.def(UTF8ToString(id)));
   },
