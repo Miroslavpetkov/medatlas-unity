@@ -56,7 +56,7 @@ namespace MedAtlas.Sims
             var hi = handle.gameObject.AddComponent<Image>(); hi.color = new Color(0, 0, 0, 0.001f);
             handle.gameObject.AddComponent<SheetHandle>().Sheet = this;
             var grip = UIKit.Rect("Grip", handle, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(120, 10));
-            UIKit.PanelImage(grip, new Color(1, 1, 1, 0.28f));
+            UIKit.PanelImage(grip, UIKit.Ink(0.28f));
 
             // the four key numbers (dragging them moves the sheet too)
             var keys = Top("Keys", sheet, -Head, KeysH);
@@ -80,7 +80,7 @@ namespace MedAtlas.Sims
             // current state; tapping it opens the states tab
             var st = Top("State", sheet, -Head - KeysH, StateH - 12);
             st.offsetMin = new Vector2(Pad, st.offsetMin.y); st.offsetMax = new Vector2(-Pad, st.offsetMax.y);
-            var sb = st.gameObject.AddComponent<Image>(); sb.color = new Color(UIKit.Accent.r * 0.18f, UIKit.Accent.g * 0.18f, UIKit.Accent.b * 0.25f, 0.95f);
+            var sb = st.gameObject.AddComponent<Image>(); sb.color = UIKit.Tint(UIKit.Accent, 0.2f);
             st.gameObject.AddComponent<Button>().onClick.AddListener(() => OpenTab("states"));
             stateDot = UIKit.Dot(st, new Vector2(22, -40), 14, Color.white);
             UIKit.LabelAt(st, "СЪСТОЯНИЕ", 16, UIKit.Accent, new Vector2(48, -8), new Vector2(300, 22), UIKit.SemiBold);
@@ -135,7 +135,7 @@ namespace MedAtlas.Sims
         {
             statesBox = UIKit.Rect("States", scrollContent, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), Vector2.zero, new Vector2(0, 100));
             float y = -6; int i = 0;
-            UIKit.LabelAt(statesBox, "СЪСТОЯНИЯ И БОЛЕСТИ", 18, new Color(1, 1, 1, 0.45f), new Vector2(Pad, y), new Vector2(600, 26), UIKit.SemiBold); y -= 36;
+            UIKit.LabelAt(statesBox, "СЪСТОЯНИЯ И БОЛЕСТИ", 18, UIKit.Ink(0.45f), new Vector2(Pad, y), new Vector2(600, 26), UIKit.SemiBold); y -= 36;
             foreach (var o in MiniJson.L(app.Def["presets"]))
             {
                 var p = MiniJson.O(o); string id = MiniJson.S(p, "id");
@@ -143,12 +143,12 @@ namespace MedAtlas.Sims
                 presetBtns.Add((b, id));
             }
             y -= 84 + 20;
-            presetText = UIKit.LabelAt(statesBox, "", 22, new Color(0.84f, 0.86f, 0.9f), new Vector2(Pad, y), new Vector2(W - 2 * Pad, 120));
+            presetText = UIKit.LabelAt(statesBox, "", 22, UIKit.Soft, new Vector2(Pad, y), new Vector2(W - 2 * Pad, 120));
             presetText.name = "PresetText";
             var acts = MiniJson.L(app.Def["actions"]);
             if (acts.Count > 0)
             {
-                var hdr = UIKit.LabelAt(statesBox, "НАПРАВИ СЕГА", 18, new Color(1, 1, 1, 0.45f), new Vector2(Pad, y), new Vector2(600, 26), UIKit.SemiBold);
+                var hdr = UIKit.LabelAt(statesBox, "НАПРАВИ СЕГА", 18, UIKit.Ink(0.45f), new Vector2(Pad, y), new Vector2(600, 26), UIKit.SemiBold);
                 hdr.name = "ActsHeader";
                 var actsBox = UIKit.Rect("Acts", statesBox, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), new Vector2(0, y - 36), new Vector2(0, 100));
                 float ay = 0; int k = 0;
@@ -161,7 +161,7 @@ namespace MedAtlas.Sims
         {
             drugsBox = UIKit.Rect("Drugs", scrollContent, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), Vector2.zero, new Vector2(0, 100));
             float y = -6; int i = 0;
-            UIKit.LabelAt(drugsBox, "ДАЙ ЛЕКАРСТВО", 18, new Color(1, 1, 1, 0.45f), new Vector2(Pad, y), new Vector2(600, 26), UIKit.SemiBold); y -= 36;
+            UIKit.LabelAt(drugsBox, "ДАЙ ЛЕКАРСТВО", 18, UIKit.Ink(0.45f), new Vector2(Pad, y), new Vector2(600, 26), UIKit.SemiBold); y -= 36;
             foreach (var o in drugs)
             {
                 var d = MiniJson.O(o); string id = MiniJson.S(d, "id");
@@ -169,7 +169,7 @@ namespace MedAtlas.Sims
             }
             y -= 84 + 18;
             drugStatus = UIKit.LabelAt(drugsBox, "", 22, UIKit.Accent, new Vector2(Pad, y), new Vector2(W - 2 * Pad, 30), UIKit.SemiBold);
-            drugHow = UIKit.LabelAt(drugsBox, "Лекарството тук само движи регулаторите, както го обяснява учебникът: механизмът се изписва, щом го дадеш.", 22, new Color(0.84f, 0.86f, 0.9f), new Vector2(Pad, y - 40), new Vector2(W - 2 * Pad, 200));
+            drugHow = UIKit.LabelAt(drugsBox, "Лекарството тук само движи регулаторите, както го обяснява учебникът: механизмът се изписва, щом го дадеш.", 22, UIKit.Soft, new Vector2(Pad, y - 40), new Vector2(W - 2 * Pad, 200));
         }
 
         // ------------------------------------------------------------------ sheet behaviour
@@ -313,7 +313,7 @@ namespace MedAtlas.Sims
             for (int i = 0; i < 4; i++)
             {
                 keyVal[i].text = app.KeyVal[i];
-                keyVal[i].color = app.KeyBad[i] ? new Color(1f, 0.7f, 0.28f) : UIKit.TextMain;
+                keyVal[i].color = app.KeyBad[i] ? UIKit.Readable(new Color(1f, 0.7f, 0.28f)) : UIKit.TextMain;
             }
             stateName.text = app.PresetLabel();
             statePhase.text = app.PhaseTitle; stateDot.color = app.PhaseColor;

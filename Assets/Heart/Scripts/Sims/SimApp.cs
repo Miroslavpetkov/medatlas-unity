@@ -53,6 +53,7 @@ namespace MedAtlas.Sims
         {
             Application.targetFrameRate = 60;
             HeartApp.BuildStudio(out cam, out orbit);
+            UIKit.Light = PhysioBridge.LightTheme();
             UIKit.Init();
             var cl = System.Environment.GetCommandLineArgs();
             int oi = System.Array.IndexOf(cl, "-organ");
@@ -325,7 +326,7 @@ namespace MedAtlas.Sims
         {
             BuildCanvas();
             SceneTabs.Add(C, "Sim");
-            UIKit.LabelAt(C, msg, 26, UIKit.TextMain, new Vector2(60, -200), new Vector2(1200, 200), UIKit.SemiBold);
+            UIKit.LabelAt(C, msg, 26, UIKit.MonitorText, new Vector2(60, -200), new Vector2(1200, 200), UIKit.SemiBold);
         }
 
         static Color Hex(string h, Color fallback)
@@ -347,12 +348,12 @@ namespace MedAtlas.Sims
             var ai = MenuApp.AreaInfo(MiniJson.S(def, "area"));
             float chipW = ai.bg.Length * 9f + 36;
             var chip = UIKit.Rect("AreaChip", C, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, 1), new Vector2(262, -32), new Vector2(chipW, 32));
-            UIKit.PanelImage(chip, new Color(ai.color.r * 0.2f, ai.color.g * 0.2f, ai.color.b * 0.2f, 0.95f));
-            var ct = UIKit.Label(chip, ai.bg.ToUpperInvariant(), 13, ai.color, UIKit.SemiBold, TextAnchor.MiddleCenter);
+            UIKit.PanelImage(chip, UIKit.Tint(ai.color, 0.2f));
+            var ct = UIKit.Label(chip, ai.bg.ToUpperInvariant(), 13, UIKit.Readable(ai.color), UIKit.SemiBold, TextAnchor.MiddleCenter);
             ct.rectTransform.anchorMin = Vector2.zero; ct.rectTransform.anchorMax = Vector2.one; ct.rectTransform.offsetMin = ct.rectTransform.offsetMax = Vector2.zero;
-            var t = UIKit.LabelAt(C, title, 30, UIKit.TextMain, new Vector2(38, -82), new Vector2(1100, 40), UIKit.SemiBold);
+            var t = UIKit.LabelAt(C, title, 30, UIKit.MonitorText, new Vector2(38, -82), new Vector2(1100, 40), UIKit.SemiBold);
             t.gameObject.name = "Title";
-            var hint = UIKit.LabelAt(C, "Плъзни – въртене · колелце / два пръста – мащаб · десен бутон – преместване", 13, new Color(UIKit.TextDim.r, UIKit.TextDim.g, UIKit.TextDim.b, 0.7f), new Vector2(40, -124), new Vector2(900, 20));
+            var hint = UIKit.LabelAt(C, "Плъзни – въртене · колелце / два пръста – мащаб · десен бутон – преместване", 13, new Color(UIKit.MonitorDim.r, UIKit.MonitorDim.g, UIKit.MonitorDim.b, 0.7f), new Vector2(40, -124), new Vector2(900, 20));
 
             // phase card
             card = UIKit.Rect("PhaseCard", C, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, 1), new Vector2(36, -160), new Vector2(450, 300));
@@ -361,7 +362,7 @@ namespace MedAtlas.Sims
             scenText = UIKit.LabelAt(card, "", 14, UIKit.TextDim, Vector2.zero, new Vector2(404, 60));
             phaseDot = UIKit.Dot(card, Vector2.zero, 12, Color.white);
             phaseTitle = UIKit.LabelAt(card, "", 22, UIKit.TextMain, Vector2.zero, new Vector2(380, 30), UIKit.SemiBold);
-            phaseText = UIKit.LabelAt(card, "", 15, new Color(0.84f, 0.85f, 0.88f), Vector2.zero, new Vector2(404, 100));
+            phaseText = UIKit.LabelAt(card, "", 15, UIKit.Soft, Vector2.zero, new Vector2(404, 100));
 
             // stats
             var statsDef = MiniJson.L(def["stats"]);
@@ -470,16 +471,16 @@ namespace MedAtlas.Sims
             bool hasXY = xyDefs.Count > 0;
             float w = GraphW, h = Mathf.Clamp(1080 - 26 - statsH - 16 - 108, 360, 780);
             var gp = UIKit.Rect("Graphs", C, new Vector2(1, 0), new Vector2(1, 0), new Vector2(1, 0), new Vector2(-36, 108), new Vector2(w, h));
-            UIKit.PanelImage(gp, UIKit.Panel);
+            UIKit.PanelImage(gp, UIKit.Monitor);
             float colW = hasXY ? w - 270 : w - 40;
             float each = (h - 20) / Mathf.Max(1, nStrip);
             for (int i = 0; i < nStrip; i++)
             {
                 var cd = MiniJson.O(charts[i]);
                 float top = -12 - i * each;
-                UIKit.LabelAt(gp, MiniJson.S(cd, "title"), 14, UIKit.TextMain, new Vector2(18, top), new Vector2(colW, 20), UIKit.SemiBold);
+                UIKit.LabelAt(gp, MiniJson.S(cd, "title"), 14, UIKit.MonitorText, new Vector2(18, top), new Vector2(colW, 20), UIKit.SemiBold);
                 var st = new Strip { window = (float)MiniJson.D(cd, "window", 10) };
-                var leg = UIKit.LabelAt(gp, "", 12, UIKit.TextDim, new Vector2(18, top - 19), new Vector2(colW + 20, 18)); leg.supportRichText = true; st.legend = leg;
+                var leg = UIKit.LabelAt(gp, "", 12, UIKit.MonitorDim, new Vector2(18, top - 19), new Vector2(colW + 20, 18)); leg.supportRichText = true; st.legend = leg;
                 var rt = UIKit.Rect("graph", gp, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, 1), new Vector2(54, top - 40), new Vector2(colW - 40, each - 52));
                 var g = rt.gameObject.AddComponent<TraceGraph>(); g.raycastTarget = false;
                 g.Min = (float)MiniJson.D(cd, "min"); g.Max = (float)MiniJson.D(cd, "max");
@@ -506,12 +507,12 @@ namespace MedAtlas.Sims
             {
                 var xd = MiniJson.O(xyDefs[0]);
                 float xx = w - 246;
-                UIKit.LabelAt(gp, MiniJson.S(xd, "title"), 13, UIKit.TextMain, new Vector2(xx - 8, -12), new Vector2(240, 36), UIKit.SemiBold);
+                UIKit.LabelAt(gp, MiniJson.S(xd, "title"), 13, UIKit.MonitorText, new Vector2(xx - 8, -12), new Vector2(240, 36), UIKit.SemiBold);
                 var rt = UIKit.Rect("xy", gp, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, 1), new Vector2(xx, -56), new Vector2(226, 226));
                 var g = rt.gameObject.AddComponent<TraceGraph>(); g.raycastTarget = false;
                 var xr = MiniJson.L(xd["xr"]); var yr = MiniJson.L(xd["yr"]);
                 g.XMin = (float)MiniJson.Num(xr[0]); g.XMax = (float)MiniJson.Num(xr[1]); g.Min = (float)MiniJson.Num(yr[0]); g.Max = (float)MiniJson.Num(yr[1]);
-                UIKit.LabelAt(gp, MiniJson.S(xd, "xl") + " →   ↑ " + MiniJson.S(xd, "yl"), 11, UIKit.TextDim, new Vector2(xx, -286), new Vector2(226, 16));
+                UIKit.LabelAt(gp, MiniJson.S(xd, "xl") + " →   ↑ " + MiniJson.S(xd, "yl"), 11, UIKit.MonitorDim, new Vector2(xx, -286), new Vector2(226, 16));
                 var xy = new XY { g = g, x = MiniJson.S(xd, "x"), y = MiniJson.S(xd, "y"), trail = (float)MiniJson.D(xd, "trail", 2), bx = new float[N], by = new float[N], hasCurve = xd.ContainsKey("hasCurve") && xd["hasCurve"] is bool hb && hb };
                 var normal = MiniJson.L(xd.ContainsKey("normal") ? xd["normal"] : null);
                 if (normal.Count > 1)
@@ -527,7 +528,7 @@ namespace MedAtlas.Sims
                 if (xyDefs.Count > 1)
                 {
                     var x2 = MiniJson.O(xyDefs[1]);
-                    UIKit.LabelAt(gp, "Още: " + MiniJson.S(x2, "title"), 11, UIKit.TextDim, new Vector2(xx, -310), new Vector2(226, 40));
+                    UIKit.LabelAt(gp, "Още: " + MiniJson.S(x2, "title"), 11, UIKit.MonitorDim, new Vector2(xx, -310), new Vector2(226, 40));
                 }
             }
         }
@@ -582,7 +583,7 @@ namespace MedAtlas.Sims
             var acts = MiniJson.L(def["actions"]);
             if (acts.Count > 0)
             {
-                UIKit.LabelAt(parPanel, "ДЕЙСТВИЯ", 12, new Color(1, 1, 1, 0.4f), new Vector2(22, y), new Vector2(300, 16), UIKit.SemiBold); y -= 20;
+                UIKit.LabelAt(parPanel, "ДЕЙСТВИЯ", 12, UIKit.Ink(0.4f), new Vector2(22, y), new Vector2(300, 16), UIKit.SemiBold); y -= 20;
                 float x = 22;
                 foreach (var o in acts)
                 {
@@ -676,7 +677,7 @@ namespace MedAtlas.Sims
             SyncMarks();
             var sb = new System.Text.StringBuilder();
             foreach (var o in MiniJson.L(def["learn"])) sb.Append("• ").Append(o as string).Append("\n\n");
-            var t = UIKit.LabelAt(learnPanel, sb.ToString().TrimEnd(), 14, new Color(0.86f, 0.87f, 0.9f), new Vector2(22, -162), new Vector2(426, 100));
+            var t = UIKit.LabelAt(learnPanel, sb.ToString().TrimEnd(), 14, UIKit.Soft, new Vector2(22, -162), new Vector2(426, 100));
             float h = t.preferredHeight; t.rectTransform.sizeDelta = new Vector2(426, h);
             learnPanel.sizeDelta = new Vector2(470, h + 182);
             // long texts (the lecture-based key ideas) would run under the control bar: keep the panel between its top
@@ -826,7 +827,7 @@ namespace MedAtlas.Sims
                 else txt = v == null ? "—" : v.ToString();
                 if (unit != "" && v is double) txt += " " + unit;
                 if (keyIdx < 4) { KeyVal[keyIdx] = txt; KeyBad[keyIdx] = bad; } keyIdx++;
-                sb.Append(bad ? "<color=#FFB347>" + txt + "</color>" : txt).Append('\n');
+                sb.Append(bad ? (UIKit.Light ? "<color=#B45309>" : "<color=#FFB347>") + txt + "</color>" : txt).Append('\n');
             }
             statsValues.text = sb.ToString();
 

@@ -51,6 +51,7 @@ namespace MedAtlas.Sims
                 var (id, preset) = ParseDeepLink(Application.absoluteURL ?? "");
                 if (!string.IsNullOrEmpty(id)) { SimApp.SelectedPreset = preset; Open(id); return; }
             }
+            UIKit.Light = PhysioBridge.LightTheme();
             var camGo = new GameObject("Main Camera"); var cam = camGo.AddComponent<Camera>();
             cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = UIKit.Bg;
             UIKit.Init();
@@ -60,6 +61,7 @@ namespace MedAtlas.Sims
             cgo.AddComponent<GraphicRaycaster>();
             var bg = UIKit.Rect("bg", cgo.transform, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
             var raw = bg.gameObject.AddComponent<RawImage>(); raw.texture = HeartApp.RadialTexture(); raw.raycastTarget = false;
+            if (UIKit.Light) { raw.texture = null; raw.color = UIKit.Bg; }
             var C = cgo.transform;
 
             // the whole page scrolls
@@ -81,6 +83,14 @@ namespace MedAtlas.Sims
             hero = UIKit.Rect("Hero", content, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, 1), Vector2.zero, new Vector2(100, 300));
             UIKit.PanelImage(hero, UIKit.Panel);
             UIKit.LabelAt(hero, "MED SIMULATION 3D", 14, UIKit.Accent, new Vector2(36, -30), new Vector2(600, 20), UIKit.SemiBold);
+            // light / dark theme, the same setting as the web version
+            var themeBtn = UIKit.Button(hero, UIKit.Light ? "Тъмен режим" : "Светъл режим", Vector2.zero, new Vector2(170, 40), () =>
+            {
+                PhysioBridge.SetLightTheme(!UIKit.Light);
+                UnityEngine.SceneManagement.SceneManager.LoadScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
+            }, 15);
+            var trt = themeBtn.Button.GetComponent<RectTransform>(); trt.anchorMin = trt.anchorMax = new Vector2(1, 1); trt.pivot = new Vector2(1, 1); trt.anchoredPosition = new Vector2(-24, -10);   // above the stat tiles (they start at -60 in landscape)
+            trt.gameObject.name = "Theme";
             UIKit.LabelAt(hero, "Физиология на живо", 40, UIKit.TextMain, new Vector2(34, -54), new Vector2(1000, 60), UIKit.SemiBold);
             heroText = UIKit.LabelAt(hero, "Виж как работи тялото, не само как изглежда. Всеки модел е истински математически модел, който работи на живо: промени пулса, кръвозагубата, храната или болестта и гледай как отговарят органите в 3D и графиките. Новото: пътят на храната, водата и газовете през цялото тяло.",
                 17, UIKit.TextDim, new Vector2(36, -122), new Vector2(900, 80));
@@ -102,7 +112,7 @@ namespace MedAtlas.Sims
             int learned = 0, review = 0;
             foreach (var m in list) { if (!marks.TryGetValue(MiniJson.S(m, "id"), out var mk)) continue; if (mk as string == "learned") learned++; else if (mk as string == "review") review++; }
             int pct = list.Count > 0 ? learned * 100 / list.Count : 0;
-            progLabel = UIKit.Label(content, $"Твоят прогрес: {pct}%   ·   научени {learned} от {list.Count}   ·   за преговор {review}   ·   отбелязваш в „Учи“ на всяка симулация", 16, new Color(0.45f, 0.86f, 0.68f));
+            progLabel = UIKit.Label(content, $"Твоят прогрес: {pct}%   ·   научени {learned} от {list.Count}   ·   за преговор {review}   ·   отбелязваш в „Учи“ на всяка симулация", 16, UIKit.Readable(new Color(0.45f, 0.86f, 0.68f)));
             progLabel.horizontalOverflow = HorizontalWrapMode.Wrap;
 
             // clinical scenarios with one tap (as on the web): each opens a model with one of its presets
@@ -167,7 +177,7 @@ namespace MedAtlas.Sims
             btn.onClick.AddListener(() => Open(id));
             // coloured icon tile
             var ic = UIKit.Rect("icon", rt, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, 1), new Vector2(20, -20), new Vector2(58, 58));
-            UIKit.PanelImage(ic, new Color(col.r * 0.22f, col.g * 0.22f, col.b * 0.22f, 0.95f));
+            UIKit.PanelImage(ic, UIKit.Tint(col));
             var gl = UIKit.Label(ic, glyph, 24, col, UIKit.SemiBold, TextAnchor.MiddleCenter);
             gl.rectTransform.anchorMin = Vector2.zero; gl.rectTransform.anchorMax = Vector2.one; gl.rectTransform.offsetMin = gl.rectTransform.offsetMax = Vector2.zero;
             // text
@@ -176,7 +186,7 @@ namespace MedAtlas.Sims
             if (marks != null && marks.TryGetValue(id, out var mk))
             {
                 bool lrn = mk as string == "learned";
-                var badge = UIKit.Label(rt, lrn ? "НАУЧЕНА" : "ЗА ПРЕГОВОР", 12, lrn ? new Color(0.2f, 0.83f, 0.6f) : new Color(0.98f, 0.75f, 0.14f), UIKit.SemiBold, TextAnchor.UpperRight);
+                var badge = UIKit.Label(rt, lrn ? "НАУЧЕНА" : "ЗА ПРЕГОВОР", 12, UIKit.Readable(lrn ? new Color(0.2f, 0.83f, 0.6f) : new Color(0.98f, 0.75f, 0.14f)), UIKit.SemiBold, TextAnchor.UpperRight);
                 Stretch(badge.rectTransform, 94, -18, 18, 18);
             }
             var title = UIKit.Label(rt, MiniJson.S(m, "title"), 18, UIKit.TextMain, UIKit.SemiBold);
