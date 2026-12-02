@@ -84,12 +84,12 @@ namespace MedAtlas.Sims
             UIKit.PanelImage(hero, UIKit.Panel);
             UIKit.LabelAt(hero, "MED SIMULATION 3D", 14, UIKit.Accent, new Vector2(36, -30), new Vector2(600, 20), UIKit.SemiBold);
             // light / dark theme, the same setting as the web version
-            var themeBtn = UIKit.Button(hero, UIKit.Light ? "Тъмен режим" : "Светъл режим", Vector2.zero, new Vector2(170, 44), () =>
+            var themeBtn = UIKit.Button(hero, UIKit.Light ? "Тъмен режим" : "Светъл режим", Vector2.zero, new Vector2(170, 40), () =>
             {
                 PhysioBridge.SetLightTheme(!UIKit.Light);
                 UnityEngine.SceneManagement.SceneManager.LoadScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
             }, 15);
-            var trt = themeBtn.Button.GetComponent<RectTransform>(); trt.anchorMin = trt.anchorMax = new Vector2(1, 1); trt.pivot = new Vector2(1, 1); trt.anchoredPosition = new Vector2(-24, -22);
+            var trt = themeBtn.Button.GetComponent<RectTransform>(); trt.anchorMin = trt.anchorMax = new Vector2(1, 1); trt.pivot = new Vector2(1, 1); trt.anchoredPosition = new Vector2(-24, -10);   // above the stat tiles (they start at -60 in landscape)
             trt.gameObject.name = "Theme";
             UIKit.LabelAt(hero, "Физиология на живо", 40, UIKit.TextMain, new Vector2(34, -54), new Vector2(1000, 60), UIKit.SemiBold);
             heroText = UIKit.LabelAt(hero, "Виж как работи тялото, не само как изглежда. Всеки модел е истински математически модел, който работи на живо: промени пулса, кръвозагубата, храната или болестта и гледай как отговарят органите в 3D и графиките. Новото: пътят на храната, водата и газовете през цялото тяло.",
