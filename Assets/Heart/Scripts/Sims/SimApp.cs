@@ -679,6 +679,22 @@ namespace MedAtlas.Sims
             var t = UIKit.LabelAt(learnPanel, sb.ToString().TrimEnd(), 14, new Color(0.86f, 0.87f, 0.9f), new Vector2(22, -162), new Vector2(426, 100));
             float h = t.preferredHeight; t.rectTransform.sizeDelta = new Vector2(426, h);
             learnPanel.sizeDelta = new Vector2(470, h + 182);
+            // long texts (the lecture-based key ideas) would run under the control bar: keep the panel between its top
+            // and the bar, and let the text scroll inside it
+            float maxH = Mathf.Max(420f, ((RectTransform)C).rect.height - 160f - 130f);
+            if (h + 182 > maxH)
+            {
+                var vp = UIKit.Rect("LearnView", learnPanel, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, 1), new Vector2(22, -162), new Vector2(426, maxH - 182));
+                vp.gameObject.AddComponent<UnityEngine.UI.RectMask2D>();
+                var hit = vp.gameObject.AddComponent<UnityEngine.UI.Image>(); hit.color = new Color(1, 1, 1, 0);   // drag anywhere on the text
+                t.rectTransform.SetParent(vp, false);
+                t.rectTransform.anchorMin = t.rectTransform.anchorMax = new Vector2(0, 1); t.rectTransform.pivot = new Vector2(0, 1);
+                t.rectTransform.anchoredPosition = Vector2.zero;
+                var sr = learnPanel.gameObject.AddComponent<UnityEngine.UI.ScrollRect>();
+                sr.viewport = vp; sr.content = t.rectTransform; sr.horizontal = false; sr.vertical = true;
+                sr.movementType = UnityEngine.UI.ScrollRect.MovementType.Clamped; sr.scrollSensitivity = 30f;
+                learnPanel.sizeDelta = new Vector2(470, maxH);
+            }
             learnPanel.gameObject.SetActive(false);
         }
 

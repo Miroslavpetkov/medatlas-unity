@@ -124,6 +124,9 @@ namespace MedAtlas.Heart
         public static Slider Slider(Transform parent, Vector2 pos, Vector2 size, float min, float max, float value, UnityAction<float> onChange, bool whole = true)
         {
             var rt = Rect("slider", parent, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(0, 0.5f), pos, size);
+            // an invisible hit area over the whole slider: a single tap on the track (not only on the small handle)
+            // moves it there, which matters on a phone
+            var hit = rt.gameObject.AddComponent<Image>(); hit.color = new Color(1, 1, 1, 0); hit.raycastTarget = true;
             var bg = Rect("bg", rt, new Vector2(0, 0.5f), new Vector2(1, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(0, 6));
             PanelImage(bg, new Color(1, 1, 1, 0.12f), false);
             var fillArea = Rect("fillArea", rt, new Vector2(0, 0.5f), new Vector2(1, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(0, 6));

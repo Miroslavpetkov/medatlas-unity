@@ -149,7 +149,9 @@ namespace MedAtlas.Sims
             bool portrait = Screen.height > Screen.width;
             float k = portrait ? 1.55f : 1f;
             var crt = (RectTransform)canvas;
-            float w = Mathf.Min(portrait ? 1000f : 720f, crt.rect.width - 32f), iw = w - 48, x = 24;
+            float w = Mathf.Min(portrait ? 1000f : 720f, crt.rect.width - 32f);
+            if (!portrait && FreeWidth != null) w = Mathf.Min(w, Mathf.Max(420f, FreeWidth()));   // stay between the side panels
+            float iw = w - 48, x = 24;
             title.text = MiniJson.S(d, "name"); latin.text = MiniJson.S(d, "latin");
             title.fontSize = Mathf.RoundToInt(26 * k); latin.fontSize = Mathf.RoundToInt(17 * k); body.fontSize = Mathf.RoundToInt(17 * k);
             liveTxt.fontSize = moreTxt.fontSize = Mathf.RoundToInt(16 * k); badgeTxt.fontSize = Mathf.RoundToInt(14 * k);
@@ -252,7 +254,7 @@ namespace MedAtlas.Sims
             if (mesh == null || !mesh.isReadable) return r.bounds.IntersectRay(world, out dist);   // built-in primitives may not be readable in a build: their box is close enough
             if (!meshCache.TryGetValue(mesh, out var md)) { md = (mesh.vertices, mesh.triangles); meshCache[mesh] = md; }
             var tr = r.transform;
-            var local = new Ray(tr.InverseTransformPoint(world.origin), tr.InverseTransformDirection(world.direction));
+            var local = new Ray(tr.InverseTransformPoint(world.origin), tr.InverseTransformVector(world.direction));   // with the scale: flattened parts (the diaphragm dome) need it
             bool hit = false; float best = float.MaxValue;
             for (int i = 0; i + 2 < md.t.Length; i += 3)
                 if (RayTri(local, md.v[md.t[i]], md.v[md.t[i + 1]], md.v[md.t[i + 2]], out float tl) && tl < best) { best = tl; hit = true; }
@@ -347,6 +349,7 @@ namespace MedAtlas.Sims
             // size the card to its text and keep it inside the screen width
             var crt = (RectTransform)canvas;
             float w = Mathf.Min(720f, crt.rect.width - 32f);
+            if (!portrait && FreeWidth != null) w = Mathf.Min(w, Mathf.Max(420f, FreeWidth()));
             float lh = string.IsNullOrEmpty(l) ? 0 : latin.fontSize * 1.4f;
             title.rectTransform.sizeDelta = new Vector2(w - 48, title.fontSize * 1.35f);
             float th = Mathf.Max(title.fontSize * 1.35f, title.preferredHeight + 4);   // long names wrap onto a second line
