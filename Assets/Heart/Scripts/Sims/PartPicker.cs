@@ -15,6 +15,15 @@ namespace MedAtlas.Sims
         Camera cam; Transform canvas;
         readonly List<Dictionary<string, object>> parts = new List<Dictionary<string, object>>();
         RectTransform card; Text title, latin, body;
+        // the web card (physio/partCard.ts): "Лекции | Учебник", live numbers, "Още" sections, source badge
+        UIKit.Btn srcLec, srcBook, moreBtn, toBookBtn; Text liveTxt, moreTxt, badgeTxt;
+        string curPid; bool curMore; float liveT;
+        /// <summary>The source the student chose ("lec" = МУ Плевен lectures, "book" = textbook); it holds for every sim, as on the web.</summary>
+        public static string Src = "lec";
+        /// <summary>The "Провери се" quiz takes a tap ("tap in the 3D" questions): part id, or "" for nothing; true = used, no card.</summary>
+        public System.Func<string, bool> Intercept;
+        /// <summary>Optional: the web card for a part id and source (JSON from the bridge, partcard.ts). Without it the card shows the parts list.</summary>
+        public System.Func<string, string, string> CardData;
         Transform halo; Material haloMat; Renderer picked;
         Vector2 downPos; float downTime; bool armed;
 
@@ -24,7 +33,7 @@ namespace MedAtlas.Sims
             ("left ventricle", "lv|heart"), ("right ventricle", "rv|heart"), ("left atrium", "la|heart"), ("right atrium", "ra|heart"),
             ("aorta", "aorta|artery|vessels|vessel|blood"), ("vena cava", "cava|vessels|vein|vessel|blood"),
             ("left lung", "left-lung|lungs|lung"), ("right lung", "right-lung|lungs|lung"), ("lobe of", "lungs|lung|right-lung"),
-            ("trachea", "trachea|airway|lungs"), ("liver", "liver|lobule"), ("gallbladder", "bile|liver"), ("pancreas", "pancreas|beta"),
+            ("trachea", "trachea|airway|lungs"), ("bronch", "bronchi|bronchus|airway|trachea|lungs"), ("diaphragm", "diaphragm|lungs"), ("liver", "liver|lobule"), ("gallbladder", "bile|liver"), ("pancreas", "pancreas|beta"),
             ("spleen", "spleen"), ("stomach", "stomach|gut"), ("oesophagus", "oesophagus|gut"),
             ("duodenum", "intestine|gut"), ("jejunum", "intestine|gut"), ("colon", "intestine|gut|rectum"), ("appendix", "intestine|gut"),
             ("anal", "rectum|intestine"), ("pharynx", "oesophagus"), ("tongue", "tongue|bud|epi"), ("palate", "oesophagus"), ("epiglottis", "oesophagus|airway"),
@@ -97,10 +106,97 @@ namespace MedAtlas.Sims
             title = UIKit.LabelAt(card, "", 26, UIKit.TextMain, new Vector2(24, -16), new Vector2(672, 34), UIKit.SemiBold);
             latin = UIKit.LabelAt(card, "", 17, UIKit.Accent, new Vector2(24, -52), new Vector2(672, 24), UIKit.Italic);
             body = UIKit.LabelAt(card, "", 17, UIKit.TextMain, new Vector2(24, -82), new Vector2(672, 100));
+            liveTxt = UIKit.LabelAt(card, "", 16, UIKit.Accent, Vector2.zero, new Vector2(672, 24), UIKit.SemiBold);
+            moreTxt = UIKit.LabelAt(card, "", 16, UIKit.TextMain, Vector2.zero, new Vector2(672, 24)); moreTxt.supportRichText = true;
+            badgeTxt = UIKit.LabelAt(card, "", 14, UIKit.TextDim, Vector2.zero, new Vector2(480, 22), UIKit.Italic);
+            srcLec = CardBtn("Лекции", () => { Src = "lec"; curMore = false; Render(); });
+            srcBook = CardBtn("Учебник", () => { Src = "book"; curMore = false; Render(); });
+            moreBtn = CardBtn("Още ↓", () => { curMore = !curMore; Render(); });
+            toBookBtn = CardBtn("Виж в учебника →", () => { Src = "book"; curMore = false; Render(); });
             card.gameObject.SetActive(false);
             haloMat = Opacity.Glass(new Color(1f, 0.95f, 0.6f), 0.05f, 0.45f);
             var h = GameObject.CreatePrimitive(PrimitiveType.Cube); Destroy(h.GetComponent<Collider>());
             h.name = "PickHalo"; h.GetComponent<Renderer>().sharedMaterial = haloMat; halo = h.transform; h.SetActive(false);
+        }
+
+        UIKit.Btn CardBtn(string label, UnityEngine.Events.UnityAction a)
+        {
+            var b = UIKit.Button(card, label, Vector2.zero, new Vector2(120, 36), a, 15);
+            var rt = b.Button.GetComponent<RectTransform>(); rt.anchorMin = rt.anchorMax = new Vector2(0, 1); rt.pivot = new Vector2(0, 1);
+            b.Button.gameObject.SetActive(false);
+            return b;
+        }
+
+        static void Put(UIKit.Btn b, float x, float y, float w, float h, int font)
+        {
+            var rt = b.Button.GetComponent<RectTransform>(); rt.anchoredPosition = new Vector2(x, y); rt.sizeDelta = new Vector2(w, h);
+            b.Text.fontSize = font; b.Button.gameObject.SetActive(true);
+        }
+
+        static float Fit(Text t, float x, float y, float w)
+        {
+            t.rectTransform.anchoredPosition = new Vector2(x, y); t.rectTransform.sizeDelta = new Vector2(w, 100);
+            float h = string.IsNullOrEmpty(t.text) ? 0 : t.preferredHeight + 2; t.rectTransform.sizeDelta = new Vector2(w, h);
+            t.gameObject.SetActive(h > 0);
+            return h;
+        }
+
+        /// <summary>Draw the web card for the current part from the bridge (as openCard() on the web).</summary>
+        void Render()
+        {
+            var d = curPid != null && CardData != null ? MiniJson.O(MiniJson.Parse(CardData(curPid, Src))) : null;
+            if (d == null) return;
+            bool portrait = Screen.height > Screen.width;
+            float k = portrait ? 1.55f : 1f;
+            var crt = (RectTransform)canvas;
+            float w = Mathf.Min(portrait ? 1000f : 720f, crt.rect.width - 32f);
+            if (!portrait && FreeWidth != null) w = Mathf.Min(w, Mathf.Max(420f, FreeWidth()));   // stay between the side panels
+            float iw = w - 48, x = 24;
+            title.text = MiniJson.S(d, "name"); latin.text = MiniJson.S(d, "latin");
+            title.fontSize = Mathf.RoundToInt(26 * k); latin.fontSize = Mathf.RoundToInt(17 * k); body.fontSize = Mathf.RoundToInt(17 * k);
+            liveTxt.fontSize = moreTxt.fontSize = Mathf.RoundToInt(16 * k); badgeTxt.fontSize = Mathf.RoundToInt(14 * k);
+            float y = -16;
+            y -= Fit(title, x, y, iw);
+            y -= Fit(latin, x, y, iw) + 8;
+            bool lec = d.TryGetValue("lectures", out var lo) && lo is bool lb && lb;
+            string src = MiniJson.S(d, "src");
+            if (lec)
+            {
+                float bh = 36 * k, bw = 120 * k;
+                Put(srcLec, x, y, bw, bh, Mathf.RoundToInt(15 * k)); Put(srcBook, x + bw + 6, y, bw, bh, Mathf.RoundToInt(15 * k));
+                srcLec.On = src == "lec"; srcBook.On = src == "book";
+                y -= bh + 10;
+            }
+            else { srcLec.Button.gameObject.SetActive(false); srcBook.Button.gameObject.SetActive(false); }
+            var parts = new List<string>();
+            foreach (var o in MiniJson.L(d.ContainsKey("live") ? d["live"] : null)) { var l = MiniJson.O(o); parts.Add(MiniJson.S(l, "label") + " " + MiniJson.S(l, "value") + (MiniJson.S(l, "unit") != "" ? " " + MiniJson.S(l, "unit") : "")); }
+            liveTxt.text = string.Join("  ·  ", parts);
+            if (!portrait || curMore) { float lh = Fit(liveTxt, x, y, iw); if (lh > 0) y -= lh + 6; } else liveTxt.gameObject.SetActive(false);
+            string text = MiniJson.S(d, "text");
+            body.supportRichText = true; body.color = text != "" ? UIKit.TextMain : UIKit.TextDim;
+            body.text = text != "" ? text : MiniJson.S(d, "none");
+            y -= Fit(body, x, y, iw) + 8;
+            bool toBook = text == "" && d.TryGetValue("toBook", out var tb) && tb is bool tbb && tbb;
+            if (toBook) { Put(toBookBtn, x, y, 220 * k, 36 * k, Mathf.RoundToInt(15 * k)); y -= 36 * k + 8; } else toBookBtn.Button.gameObject.SetActive(false);
+            var more = MiniJson.L(d.ContainsKey("more") ? d["more"] : null);
+            if (curMore && text != "")
+            {
+                var sb = new System.Text.StringBuilder();
+                foreach (var o in more) { var m = MiniJson.O(o); if (sb.Length > 0) sb.Append("\n\n"); sb.Append("<b>").Append(MiniJson.S(m, "h")).Append("</b>\n").Append(MiniJson.S(m, "t")); }
+                moreTxt.text = more.Count > 0 ? sb.ToString() : "Това е всичко, което източникът казва за тази част.";
+                y -= Fit(moreTxt, x, y, iw) + 8;
+            }
+            else moreTxt.gameObject.SetActive(false);
+            badgeTxt.text = MiniJson.S(d, "badge");
+            float fh = 0;
+            if (text != "") { moreBtn.Text.text = curMore ? "По-малко ↑" : "Още ↓"; Put(moreBtn, x + iw - 150 * k, y, 150 * k, 34 * k, Mathf.RoundToInt(15 * k)); fh = 34 * k; }
+            else moreBtn.Button.gameObject.SetActive(false);
+            float bwid = text != "" ? iw - 160 * k : iw;
+            float bh2 = Fit(badgeTxt, x, y - 6, bwid);
+            y -= Mathf.Max(fh, bh2 + 6) + 16;
+            card.anchoredPosition = new Vector2(portrait || CenterX == null ? 0 : CenterX(), portrait ? -210 : -120);
+            card.sizeDelta = new Vector2(w, -y);
+            card.SetAsLastSibling(); card.gameObject.SetActive(true);
         }
 
         static bool OverUI(Vector2 screen)
@@ -124,6 +220,11 @@ namespace MedAtlas.Sims
                     float slop = Mathf.Max(10f, Screen.dpi > 0 ? Screen.dpi * 0.08f : 12f);   // a short tap, not an orbit drag
                     if ((pos - downPos).magnitude < slop && Time.unscaledTime - downTime < 0.45f) Tap(pos);
                 }
+            }
+            if (curPid != null && card.gameObject.activeSelf && liveTxt.text != "")
+            {
+                liveT += Time.unscaledDeltaTime;
+                if (liveT > 0.5f) { liveT = 0; Render(); }   // the live numbers on the card follow the model
             }
             if (halo.gameObject.activeSelf)
             {
@@ -153,7 +254,7 @@ namespace MedAtlas.Sims
             if (mesh == null || !mesh.isReadable) return r.bounds.IntersectRay(world, out dist);   // built-in primitives may not be readable in a build: their box is close enough
             if (!meshCache.TryGetValue(mesh, out var md)) { md = (mesh.vertices, mesh.triangles); meshCache[mesh] = md; }
             var tr = r.transform;
-            var local = new Ray(tr.InverseTransformPoint(world.origin), tr.InverseTransformDirection(world.direction));
+            var local = new Ray(tr.InverseTransformPoint(world.origin), tr.InverseTransformVector(world.direction));   // with the scale: flattened parts (the diaphragm dome) need it
             bool hit = false; float best = float.MaxValue;
             for (int i = 0; i + 2 < md.t.Length; i += 3)
                 if (RayTri(local, md.v[md.t[i]], md.v[md.t[i + 1]], md.v[md.t[i + 2]], out float tl) && tl < best) { best = tl; hit = true; }
@@ -190,11 +291,21 @@ namespace MedAtlas.Sims
                 if (v < glassVol) { glassVol = v; smallestGlass = r; }
             }
             if (best == null) best = smallestGlass;
+            if (Intercept != null && Intercept(best == null ? "" : PartIdOf(best))) { Hide(); lastTap = null; return; }
             if (best == null) { Hide(); OnPicked?.Invoke(null, false); lastTap = null; return; }
             bool twice = best == lastTap && Time.unscaledTime - lastTapTime < 0.35f;
             lastTap = best; lastTapTime = Time.unscaledTime;
             Show(best);
             OnPicked?.Invoke(best, twice);
+        }
+
+        string PartIdOf(Renderer r)
+        {
+            string name = r.gameObject.name, cls = null;
+            var ov = r.GetComponentInParent<OrganView>();
+            if (ov != null) { var pt = ov.Parts.Find(x => x.Name == name); if (pt != null) cls = pt.Cls; }
+            var part = Find(name, cls);
+            return part != null ? MiniJson.S(part, "id") : name;
         }
 
         void Show(Renderer r)
@@ -217,6 +328,19 @@ namespace MedAtlas.Sims
                 l = ""; d = "Тази структура е част от 3D модела; моделът няма отделно описание за нея.";
             }
             if (part != null) OnPart?.Invoke(MiniJson.S(part, "id"));
+            if (part != null && CardData != null)
+            {
+                string id = MiniJson.S(part, "id");
+                if (id != curPid) curMore = false;
+                curPid = id; liveT = 0;
+                Render();
+                picked = r; halo.gameObject.SetActive(!CoversScreen(r.bounds));
+                return;
+            }
+            curPid = null;
+            foreach (var b in new[] { srcLec, srcBook, moreBtn, toBookBtn }) b.Button.gameObject.SetActive(false);
+            liveTxt.gameObject.SetActive(false); moreTxt.gameObject.SetActive(false); badgeTxt.gameObject.SetActive(false);
+            body.color = UIKit.TextMain;
             title.text = t; latin.text = l; body.supportRichText = true; body.text = d;
             // portrait phones scale the 1920-wide canvas down a lot: bigger type, and the card sits below the title
             bool portrait = Screen.height > Screen.width;
@@ -225,6 +349,7 @@ namespace MedAtlas.Sims
             // size the card to its text and keep it inside the screen width
             var crt = (RectTransform)canvas;
             float w = Mathf.Min(720f, crt.rect.width - 32f);
+            if (!portrait && FreeWidth != null) w = Mathf.Min(w, Mathf.Max(420f, FreeWidth()));
             float lh = string.IsNullOrEmpty(l) ? 0 : latin.fontSize * 1.4f;
             title.rectTransform.sizeDelta = new Vector2(w - 48, title.fontSize * 1.35f);
             float th = Mathf.Max(title.fontSize * 1.35f, title.preferredHeight + 4);   // long names wrap onto a second line
@@ -252,7 +377,7 @@ namespace MedAtlas.Sims
             return w > 0 && h > 0 && w * h > 0.06f * Screen.width * Screen.height;
         }
 
-        public void Hide() { if (card) card.gameObject.SetActive(false); if (halo) halo.gameObject.SetActive(false); picked = null; }
+        public void Hide() { if (card) card.gameObject.SetActive(false); if (halo) halo.gameObject.SetActive(false); picked = null; curPid = null; }
 
         Dictionary<string, object> ById(string id)
         {

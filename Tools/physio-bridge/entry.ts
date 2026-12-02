@@ -2,8 +2,11 @@
 import { PHYSIO as BASE } from '../medatlas/medAtlas-3D-main/src/physio/list/index';
 import { drugsFor } from '../medatlas/medAtlas-3D-main/src/physio/drugs';
 import { muscleOpen, muscleAct, muscleView, musclePart, muscleChart, muscleChartLen, muscle2dId, muscle2dDrive } from './muscle';
-import { mirrorBuild, mirrorDispose, mirrorFrame, mirrorFrameData, mirrorStructure, mirrorGeom, mirrorIndex, mirrorTex, mirrorFit, mirrorCam, mirrorTool } from './mirror';
+import { mirrorPartIds, mirrorBuild, mirrorDispose, mirrorFrame, mirrorFrameData, mirrorStructure, mirrorGeom, mirrorIndex, mirrorTex, mirrorFit, mirrorCam, mirrorTool } from './mirror';
 import { setLodBias } from '../medatlas/medAtlas-3D-main/src/core/lod';
+import { partCard } from './partcard';
+import { learnClose, learnOpen, learnPoll, learnQuiz, learnRect, learnTap, learnTour, markToggle, marksJson } from './learn';
+import { SCENARIOS } from '../medatlas/medAtlas-3D-main/src/physio/scenarios';
 import { view2dHas, view2dOpen, view2dRect, view2dFrame, view2dClose, view2dPoll, view2dStep } from './view2d';
 
 // The web scenes load real anatomy (real/<topic>.bin, body/…) with relative URLs. The Unity page lives on another
@@ -98,6 +101,12 @@ const m2dHandle = (s: any) => M2D + (s.m.id === 'smooth' ? 1 : 0);
 
 const api = {
   list: () => JSON.stringify(PHYSIO.map((m) => ({ id: m.id, title: bg(m.title), area: m.area, icon: m.icon, summary: bg(m.summary), presets: m.presets.length, charts: m.charts.length + (m.xy?.length ?? 0), controls: m.sliders.length + (m.toggles?.length ?? 0) }))),
+  // clinical scenarios with one tap (web src/physio/scenarios.ts): each an existing preset of an existing model
+  scenarios: () => JSON.stringify(SCENARIOS.map((sc: any) => {
+    const m = PHYSIO.find((x) => x.id === sc.model);
+    const p = m?.presets.find((x: any) => x.id === sc.preset);
+    return m && p ? { model: sc.model, preset: sc.preset, label: bg(sc.label ?? p.label), title: bg(m.title) } : null;
+  }).filter(Boolean)),
   def: (id: string) => JSON.stringify(def(find(id))),
   create: (id: string, valuesJson: string) => {
     const m = find(id);
@@ -147,6 +156,8 @@ const api = {
   view2dRect: (x: number, y: number, w: number, hh: number) => view2dRect(x, y, w, hh),
   view2dFrame: (h: number, dt: number, playing: number) => view2dFrame(h, insts[h], dt, playing),
   view2dPoll: () => view2dPoll(),
+  // the part card as on the web (partcard.ts): src 'lec' (МУ Плевен lectures) or 'book' (textbook / atlas text)
+  partCard: (h: number, pid: string, src: string) => partCard(insts[h], pid, src),
   // the muscle section: open the diagram of its model, then each frame drive it from the section's controls and draw
   muscle2dOpen: () => { const s = muscle2d(); return view2dOpen(m2dHandle(s), s, () => {}, false); },
   muscle2dFrame: (dt: number) => {
@@ -161,6 +172,16 @@ const api = {
     view2dFrame(h, s, dt, 1);
   },
   view2dClose: () => view2dClose(),
+  // learning tools (learn.ts): "Провери се" on this instance, progress marks shared with the web version, tour
+  learnRect: (x: number, y: number, w: number, hh: number) => learnRect(x, y, w, hh),
+  learnQuiz: (h: number) => learnQuiz(insts[h], mirrorPartIds(h)),
+  learnTap: (pid: string) => learnTap(pid),
+  learnOpen: () => learnOpen(),
+  learnPoll: () => learnPoll(),
+  learnClose: () => learnClose(),
+  learnTour: (force: number) => learnTour(force),
+  marks: () => marksJson(),
+  markToggle: (id: string, m: string) => markToggle(id, m),
   curve: (h: number, i: number) => { const s = insts[h]; const x = s.m.xy[i]; return JSON.stringify(x.curve ? x.curve(s.v) : []); },
 };
 (globalThis as any).MedPhysio = api;

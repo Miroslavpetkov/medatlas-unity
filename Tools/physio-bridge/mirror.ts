@@ -111,6 +111,11 @@ function partsOf(built: any): Map<Obj, string> {
   return partOf;
 }
 
+/** Part ids of the scene mirrored under handle h (the "tap in the 3D" questions use only these). */
+export function mirrorPartIds(h: number): string[] {
+  return Object.keys(mirrors[h]?.built?.parts ?? {});
+}
+
 /** Mirror a scene that is already built ({ root, parts, update }) under handle h. */
 export function mirrorAdopt(h: number, built: any, opts: { dir?: number[]; margin?: number } = {}): void {
   const partOf = partsOf(built);

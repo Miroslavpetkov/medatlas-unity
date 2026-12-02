@@ -32,7 +32,9 @@ namespace MedAtlas.Sims
         readonly List<(RectTransform rt, string area)> headers = new List<(RectTransform, string)>();
         readonly List<(UIKit.Btn b, string area, float w)> chips = new List<(UIKit.Btn, string, float)>();
         RectTransform allTitle; Text allCount;
+        RectTransform scenTitle; readonly List<(UIKit.Btn b, float w)> scenChips = new List<(UIKit.Btn, float)>();
         string filter = "all";
+        Dictionary<string, object> marks; Text progLabel;
         bool? portrait; bool dirty = true;
 
         void Start()
@@ -95,6 +97,30 @@ namespace MedAtlas.Sims
                 statTiles[i] = tile;
             }
 
+            // progress (instructions v4, part IV.3): the marks "Научена / За преговор" shared with the web version
+            marks = MiniJson.O(MiniJson.Parse(PhysioBridge.Marks() ?? "{}")) ?? new Dictionary<string, object>();
+            int learned = 0, review = 0;
+            foreach (var m in list) { if (!marks.TryGetValue(MiniJson.S(m, "id"), out var mk)) continue; if (mk as string == "learned") learned++; else if (mk as string == "review") review++; }
+            int pct = list.Count > 0 ? learned * 100 / list.Count : 0;
+            progLabel = UIKit.Label(content, $"Твоят прогрес: {pct}%   ·   научени {learned} от {list.Count}   ·   за преговор {review}   ·   отбелязваш в „Учи“ на всяка симулация", 16, new Color(0.45f, 0.86f, 0.68f));
+            progLabel.horizontalOverflow = HorizontalWrapMode.Wrap;
+
+            // clinical scenarios with one tap (as on the web): each opens a model with one of its presets
+            var scen = MiniJson.L(MiniJson.Parse(PhysioBridge.Scenarios() ?? "[]"));
+            if (scen.Count > 0)
+            {
+                scenTitle = UIKit.Rect("ScenTitle", content, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, 1), Vector2.zero, new Vector2(600, 40));
+                UIKit.LabelAt(scenTitle, "Клинични сценарии", 26, UIKit.TextMain, Vector2.zero, new Vector2(300, 36), UIKit.SemiBold);
+                UIKit.LabelAt(scenTitle, "с 1 бутон", 22, UIKit.TextDim, new Vector2(262, -3), new Vector2(200, 32));
+                foreach (var o in scen)
+                {
+                    var sc = MiniJson.O(o); string mid = MiniJson.S(sc, "model"), pre = MiniJson.S(sc, "preset"), label = MiniJson.S(sc, "label");
+                    float w = label.Length * 9.6f + 44;
+                    var b = UIKit.Button(content, label, Vector2.zero, new Vector2(w, 42), () => { SimApp.SelectedPreset = pre; Open(mid); }, 15);
+                    scenChips.Add((b, w));
+                }
+            }
+
             // "All models" + filter chips
             allTitle = UIKit.Rect("AllTitle", content, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, 1), Vector2.zero, new Vector2(600, 40));
             UIKit.LabelAt(allTitle, "Всички модели", 26, UIKit.TextMain, Vector2.zero, new Vector2(260, 36), UIKit.SemiBold);
@@ -147,6 +173,12 @@ namespace MedAtlas.Sims
             // text
             var tag = UIKit.Label(rt, areaBg.ToUpperInvariant(), 12, col, UIKit.SemiBold);
             Stretch(tag.rectTransform, 94, -18, 18, 18);
+            if (marks != null && marks.TryGetValue(id, out var mk))
+            {
+                bool lrn = mk as string == "learned";
+                var badge = UIKit.Label(rt, lrn ? "НАУЧЕНА" : "ЗА ПРЕГОВОР", 12, lrn ? new Color(0.2f, 0.83f, 0.6f) : new Color(0.98f, 0.75f, 0.14f), UIKit.SemiBold, TextAnchor.UpperRight);
+                Stretch(badge.rectTransform, 94, -18, 18, 18);
+            }
             var title = UIKit.Label(rt, MiniJson.S(m, "title"), 18, UIKit.TextMain, UIKit.SemiBold);
             Stretch(title.rectTransform, 94, -38, 18, 48); title.verticalOverflow = VerticalWrapMode.Truncate;
             var sum = UIKit.Label(rt, MiniJson.S(m, "summary"), 13, UIKit.TextDim);
@@ -222,6 +254,29 @@ namespace MedAtlas.Sims
             }
             hero.anchoredPosition = new Vector2(x0, y); hero.sizeDelta = new Vector2(W, heroH);
             y -= heroH + 34;
+
+            // progress line
+            if (progLabel != null)
+            {
+                var pr = progLabel.rectTransform; pr.anchorMin = pr.anchorMax = new Vector2(0, 1); pr.pivot = new Vector2(0, 1);
+                pr.sizeDelta = new Vector2(W - 8, 30); float ph = Mathf.Max(24, progLabel.preferredHeight); pr.sizeDelta = new Vector2(W - 8, ph);
+                pr.anchoredPosition = new Vector2(x0 + 4, y); y -= ph + 26;
+            }
+
+            // clinical scenarios
+            if (scenTitle != null)
+            {
+                scenTitle.anchoredPosition = new Vector2(x0 + 4, y); y -= 52;
+                float sx = 0;
+                foreach (var ch in scenChips)
+                {
+                    var rt = ch.b.Button.GetComponent<RectTransform>();
+                    rt.anchorMin = rt.anchorMax = new Vector2(0, 1); rt.pivot = new Vector2(0, 1);
+                    if (sx + ch.w > W) { sx = 0; y -= 52; }
+                    rt.anchoredPosition = new Vector2(x0 + sx, y); sx += ch.w + 10;
+                }
+                y -= 52 + 22;
+            }
 
             // title + chips
             allTitle.anchoredPosition = new Vector2(x0 + 4, y); y -= 52;

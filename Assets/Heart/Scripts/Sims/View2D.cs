@@ -28,10 +28,13 @@ namespace MedAtlas.Sims
         ResponsiveLayout layout;
         PhoneSheet sheet;
         UIKit.Btn toggle;
+        Camera cam3d; int keepMask;
         readonly Vector3[] c = new Vector3[4];
 
         public bool Has { get; private set; }
         public bool On => on;
+        /// <summary>The 3D area in screen pixels (origin bottom left), also for the "Провери се" layer.</summary>
+        public Rect AreaRect => Area();
         public System.Action<bool> Changed;
 
         public static View2D Attach(GameObject host, int handle, string simId, Transform canvas, ResponsiveLayout layout, PhoneSheet sheet, System.Func<bool> playing, params RectTransform[] leftPanels)
@@ -86,6 +89,14 @@ namespace MedAtlas.Sims
                 Place();
             }
             else PhysioBridge.View2dClose();
+            // the 3D scene is hidden under the 2D layer: stop drawing it (no strip of 3D beside the layer, less GPU work)
+            if (on)
+            {
+                var bd = GameObject.Find("BackdropCanvas");
+                cam3d = bd != null ? bd.GetComponent<Canvas>().worldCamera : Camera.main;
+                if (cam3d != null) { keepMask = cam3d.cullingMask; cam3d.cullingMask = 1 << 5; }   // only the backdrop gradient (UI layer)
+            }
+            else if (cam3d != null) { cam3d.cullingMask = keepMask; cam3d = null; }
             if (toggle != null) toggle.Button.gameObject.SetActive(!on);
             Changed?.Invoke(on);
         }
@@ -171,6 +182,7 @@ namespace MedAtlas.Sims
         }
 
         void OnDisable() { if (on) PhysioBridge.View2dClose(); }
+        void OnDestroy() { if (cam3d != null) cam3d.cullingMask = keepMask; }
         void OnEnable() { if (on) { last = default; if (muscle) PhysioBridge.Muscle2dOpen(); else PhysioBridge.View2dOpen(handle); } }
     }
 }
