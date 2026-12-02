@@ -20,6 +20,8 @@ namespace MedAtlas.Sims
         string curPid; bool curMore; float liveT;
         /// <summary>The source the student chose ("lec" = МУ Плевен lectures, "book" = textbook); it holds for every sim, as on the web.</summary>
         public static string Src = "lec";
+        /// <summary>The "Провери се" quiz takes a tap ("tap in the 3D" questions): part id, or "" for nothing; true = used, no card.</summary>
+        public System.Func<string, bool> Intercept;
         /// <summary>Optional: the web card for a part id and source (JSON from the bridge, partcard.ts). Without it the card shows the parts list.</summary>
         public System.Func<string, string, string> CardData;
         Transform halo; Material haloMat; Renderer picked;
@@ -287,11 +289,21 @@ namespace MedAtlas.Sims
                 if (v < glassVol) { glassVol = v; smallestGlass = r; }
             }
             if (best == null) best = smallestGlass;
+            if (Intercept != null && Intercept(best == null ? "" : PartIdOf(best))) { Hide(); lastTap = null; return; }
             if (best == null) { Hide(); OnPicked?.Invoke(null, false); lastTap = null; return; }
             bool twice = best == lastTap && Time.unscaledTime - lastTapTime < 0.35f;
             lastTap = best; lastTapTime = Time.unscaledTime;
             Show(best);
             OnPicked?.Invoke(best, twice);
+        }
+
+        string PartIdOf(Renderer r)
+        {
+            string name = r.gameObject.name, cls = null;
+            var ov = r.GetComponentInParent<OrganView>();
+            if (ov != null) { var pt = ov.Parts.Find(x => x.Name == name); if (pt != null) cls = pt.Cls; }
+            var part = Find(name, cls);
+            return part != null ? MiniJson.S(part, "id") : name;
         }
 
         void Show(Renderer r)

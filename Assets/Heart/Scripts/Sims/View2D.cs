@@ -33,6 +33,8 @@ namespace MedAtlas.Sims
 
         public bool Has { get; private set; }
         public bool On => on;
+        /// <summary>The 3D area in screen pixels (origin bottom left), also for the "Провери се" layer.</summary>
+        public Rect AreaRect => Area();
         public System.Action<bool> Changed;
 
         public static View2D Attach(GameObject host, int handle, string simId, Transform canvas, ResponsiveLayout layout, PhoneSheet sheet, System.Func<bool> playing, params RectTransform[] leftPanels)

@@ -223,6 +223,18 @@ namespace MedAtlas.Sims
             ShowBar();
         }
 
+        /// <summary>Fly the camera to a part of the mirrored scene by its web id (the quiz shows the right answer).</summary>
+        public void FocusPart(string pid)
+        {
+            Bounds b = default; bool any = false;
+            foreach (var r in mirror.GetComponentsInChildren<Renderer>())
+            {
+                if (r.gameObject.name != pid || !r.enabled) continue;
+                if (!any) { b = r.bounds; any = true; } else b.Encapsulate(r.bounds);
+            }
+            if (any) orbit.FocusOn(b.center, Mathf.Max(b.extents.magnitude * 3.2f, orbit.MinDistance));
+        }
+
         void Focus()
         {
             if (partR == null) return;

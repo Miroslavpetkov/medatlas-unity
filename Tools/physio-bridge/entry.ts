@@ -2,9 +2,10 @@
 import { PHYSIO as BASE } from '../medatlas/medAtlas-3D-main/src/physio/list/index';
 import { drugsFor } from '../medatlas/medAtlas-3D-main/src/physio/drugs';
 import { muscleOpen, muscleAct, muscleView, musclePart, muscleChart, muscleChartLen, muscle2dId, muscle2dDrive } from './muscle';
-import { mirrorBuild, mirrorDispose, mirrorFrame, mirrorFrameData, mirrorStructure, mirrorGeom, mirrorIndex, mirrorTex, mirrorFit, mirrorCam, mirrorTool } from './mirror';
+import { mirrorPartIds, mirrorBuild, mirrorDispose, mirrorFrame, mirrorFrameData, mirrorStructure, mirrorGeom, mirrorIndex, mirrorTex, mirrorFit, mirrorCam, mirrorTool } from './mirror';
 import { setLodBias } from '../medatlas/medAtlas-3D-main/src/core/lod';
 import { partCard } from './partcard';
+import { learnClose, learnOpen, learnPoll, learnQuiz, learnRect, learnTap, learnTour, markToggle, marksJson } from './learn';
 import { SCENARIOS } from '../medatlas/medAtlas-3D-main/src/physio/scenarios';
 import { view2dHas, view2dOpen, view2dRect, view2dFrame, view2dClose, view2dPoll, view2dStep } from './view2d';
 
@@ -171,6 +172,16 @@ const api = {
     view2dFrame(h, s, dt, 1);
   },
   view2dClose: () => view2dClose(),
+  // learning tools (learn.ts): "Провери се" on this instance, progress marks shared with the web version, tour
+  learnRect: (x: number, y: number, w: number, hh: number) => learnRect(x, y, w, hh),
+  learnQuiz: (h: number) => learnQuiz(insts[h], mirrorPartIds(h)),
+  learnTap: (pid: string) => learnTap(pid),
+  learnOpen: () => learnOpen(),
+  learnPoll: () => learnPoll(),
+  learnClose: () => learnClose(),
+  learnTour: (force: number) => learnTour(force),
+  marks: () => marksJson(),
+  markToggle: (id: string, m: string) => markToggle(id, m),
   curve: (h: number, i: number) => { const s = insts[h]; const x = s.m.xy[i]; return JSON.stringify(x.curve ? x.curve(s.v) : []); },
 };
 (globalThis as any).MedPhysio = api;

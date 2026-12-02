@@ -124,6 +124,34 @@ mergeInto(LibraryManager.library, {
   MedPhysio_MuscleChartLen: function (x, w) {
     return window.MedPhysio.muscleChartLen(x, w);
   },
+  // ---- learning tools (Tools/physio-bridge/learn.ts): "Провери се", progress marks, tour
+  MedPhysio_LearnRect: function (x, y, w, h) {
+    if (window.MedPhysio && window.MedPhysio.learnRect) window.MedPhysio.learnRect(x, y, w, h);
+  },
+  MedPhysio_LearnQuiz: function (h) {
+    return (window.MedPhysio && window.MedPhysio.learnQuiz) ? window.MedPhysio.learnQuiz(h) : 0;
+  },
+  MedPhysio_LearnTap: function (pid) {
+    return (window.MedPhysio && window.MedPhysio.learnTap) ? window.MedPhysio.learnTap(UTF8ToString(pid)) : 0;
+  },
+  MedPhysio_LearnOpen: function () {
+    return (window.MedPhysio && window.MedPhysio.learnOpen) ? window.MedPhysio.learnOpen() : 0;
+  },
+  MedPhysio_LearnPoll: function () {
+    return stringToNewUTF8((window.MedPhysio && window.MedPhysio.learnPoll) ? window.MedPhysio.learnPoll() : '');
+  },
+  MedPhysio_LearnClose: function () {
+    if (window.MedPhysio && window.MedPhysio.learnClose) window.MedPhysio.learnClose();
+  },
+  MedPhysio_LearnTour: function (force) {
+    return (window.MedPhysio && window.MedPhysio.learnTour) ? window.MedPhysio.learnTour(force) : 0;
+  },
+  MedPhysio_Marks: function () {
+    return stringToNewUTF8((window.MedPhysio && window.MedPhysio.marks) ? window.MedPhysio.marks() : '{}');
+  },
+  MedPhysio_MarkToggle: function (id, m) {
+    return stringToNewUTF8((window.MedPhysio && window.MedPhysio.markToggle) ? window.MedPhysio.markToggle(UTF8ToString(id), UTF8ToString(m)) : '');
+  },
   MedPhysio_Free: function (p) {
     _free(p);
   }

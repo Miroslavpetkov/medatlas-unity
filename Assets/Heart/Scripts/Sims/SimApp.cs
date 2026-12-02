@@ -82,7 +82,10 @@ namespace MedAtlas.Sims
                 SelectedPreset = null;
             }
             ready = true;
+            PhysioBridge.LearnTour(false);   // the 30-second tour, once (instructions v4, part IV.4)
         }
+
+        void OnDestroy() => PhysioBridge.LearnClose();
 
         System.Collections.IEnumerator Shot(string dir)
         {
@@ -432,6 +435,7 @@ namespace MedAtlas.Sims
             picker = PartPicker.Attach(gameObject, cam, C, def.ContainsKey("parts") ? MiniJson.L(def["parts"]) : null);
             // the web card: "Лекции | Учебник" (МУ Плевен lectures or the textbook side), live numbers, "Още"
             picker.CardData = (pid, src) => PhysioBridge.PartCard(handle, pid, src);
+            picker.Intercept = pid => PhysioBridge.LearnOpen() && PhysioBridge.LearnTap(pid);
             // parts that also do something when tapped (the auscultation points move the stethoscope there), as on the web
             var partActs = def.ContainsKey("partActions") ? MiniJson.O(def["partActions"]) : null;
             if (partActs != null && partActs.Count > 0)
@@ -627,14 +631,54 @@ namespace MedAtlas.Sims
             parPanel.gameObject.SetActive(false);
         }
 
+        UIKit.Btn markLearned, markReview;
+
+        void SyncMarks()
+        {
+            var m = MiniJson.O(MiniJson.Parse(PhysioBridge.Marks()));
+            string cur = m != null && m.TryGetValue(SelectedId, out var v) ? v as string : "";
+            if (markLearned != null) { markLearned.On = cur == "learned"; }
+            if (markReview != null) { markReview.On = cur == "review"; }
+        }
+
+        void OpenQuiz()
+        {
+            if (view2d != null && view2d.On) view2d.Set(false);   // "tap in the 3D" questions need the 3D scene
+            ShowPanel(null);
+            picker?.Hide();
+            PhysioBridge.LearnQuiz(handle);
+        }
+
+        /// <summary>The quiz or tour layer: keep it over the 3D area and do what it asks (focus a part, marks changed).</summary>
+        void TickLearn()
+        {
+            if (!PhysioBridge.LearnOpen()) return;
+            if (view2d != null) { var r = view2d.AreaRect; PhysioBridge.LearnRect(r.x, r.y, r.width, r.height); }
+            var ask = PhysioBridge.LearnPoll();
+            if (string.IsNullOrEmpty(ask)) return;
+            if (ask.StartsWith("focus:")) sceneTools?.FocusPart(ask.Substring(6));
+            else if (ask == "marked") SyncMarks();
+        }
+
         void BuildLearnPanel()
         {
             learnPanel = Panel("Learn", "Ключови идеи");
+            // instructions v4, part IV: progress marks (shared with the web version) and the "Провери се" mini-quiz
+            UIKit.Btn Put(string label, float x, float y, float w, System.Action a)
+            {
+                var b = UIKit.Button(learnPanel, label, Vector2.zero, new Vector2(w, 44), () => a(), 15);
+                var rt = b.Button.GetComponent<RectTransform>(); rt.anchorMin = rt.anchorMax = new Vector2(0, 1); rt.pivot = new Vector2(0, 1); rt.anchoredPosition = new Vector2(x, y);
+                return b;
+            }
+            markLearned = Put("Научена", 22, -56, 206, () => { PhysioBridge.MarkToggle(SelectedId, "learned"); SyncMarks(); });
+            markReview = Put("За преговор", 240, -56, 206, () => { PhysioBridge.MarkToggle(SelectedId, "review"); SyncMarks(); });
+            Put("Провери се: 3–5 въпроса", 22, -106, 424, OpenQuiz);
+            SyncMarks();
             var sb = new System.Text.StringBuilder();
             foreach (var o in MiniJson.L(def["learn"])) sb.Append("• ").Append(o as string).Append("\n\n");
-            var t = UIKit.LabelAt(learnPanel, sb.ToString().TrimEnd(), 14, new Color(0.86f, 0.87f, 0.9f), new Vector2(22, -56), new Vector2(426, 100));
+            var t = UIKit.LabelAt(learnPanel, sb.ToString().TrimEnd(), 14, new Color(0.86f, 0.87f, 0.9f), new Vector2(22, -162), new Vector2(426, 100));
             float h = t.preferredHeight; t.rectTransform.sizeDelta = new Vector2(426, h);
-            learnPanel.sizeDelta = new Vector2(470, h + 76);
+            learnPanel.sizeDelta = new Vector2(470, h + 182);
             learnPanel.gameObject.SetActive(false);
         }
 
@@ -678,6 +722,7 @@ namespace MedAtlas.Sims
         void Update()
         {
             if (!ready) return;
+            TickLearn();
             float dt = Mathf.Min(Time.deltaTime, 0.05f);
             float modelDt = paused ? 0 : dt * speedK;
             TickDrugs(modelDt, dt);

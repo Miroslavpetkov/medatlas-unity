@@ -39,6 +39,15 @@ namespace MedAtlas.Sims
         [DllImport("__Internal")] static extern void MedPhysio_View2dClose();
         [DllImport("__Internal")] static extern int MedPhysio_View2dPoll();
         [DllImport("__Internal")] static extern IntPtr MedPhysio_PartCard(int h, string pid, string src);
+        [DllImport("__Internal")] static extern void MedPhysio_LearnRect(float x, float y, float w, float h);
+        [DllImport("__Internal")] static extern int MedPhysio_LearnQuiz(int h);
+        [DllImport("__Internal")] static extern int MedPhysio_LearnTap(string pid);
+        [DllImport("__Internal")] static extern int MedPhysio_LearnOpen();
+        [DllImport("__Internal")] static extern IntPtr MedPhysio_LearnPoll();
+        [DllImport("__Internal")] static extern void MedPhysio_LearnClose();
+        [DllImport("__Internal")] static extern int MedPhysio_LearnTour(int force);
+        [DllImport("__Internal")] static extern IntPtr MedPhysio_Marks();
+        [DllImport("__Internal")] static extern IntPtr MedPhysio_MarkToggle(string id, string m);
         [DllImport("__Internal")] static extern int MedPhysio_Muscle2dOpen();
         [DllImport("__Internal")] static extern void MedPhysio_Muscle2dFrame(float dt);
         [DllImport("__Internal")] static extern int MedPhysio_MuscleOpen(string tab, int phone);
@@ -86,6 +95,16 @@ namespace MedAtlas.Sims
         public static bool View2dPoll() => MedPhysio_View2dPoll() == 1;
         /// <summary>The web part card for part pid: src "lec" (lectures) or "book" (textbook); JSON, see partcard.ts.</summary>
         public static string PartCard(int h, string pid, string src) => Take(MedPhysio_PartCard(h, pid, src));
+        // learning tools (instructions v4, part IV; Tools/physio-bridge/learn.ts)
+        public static void LearnRect(float x, float y, float w, float h) => MedPhysio_LearnRect(x, y, w, h);
+        public static bool LearnQuiz(int h) => MedPhysio_LearnQuiz(h) == 1;
+        public static bool LearnTap(string pid) => MedPhysio_LearnTap(pid ?? "") == 1;
+        public static bool LearnOpen() => MedPhysio_LearnOpen() == 1;
+        public static string LearnPoll() => Take(MedPhysio_LearnPoll());
+        public static void LearnClose() => MedPhysio_LearnClose();
+        public static bool LearnTour(bool force) => MedPhysio_LearnTour(force ? 1 : 0) == 1;
+        public static string Marks() => Take(MedPhysio_Marks());
+        public static string MarkToggle(string id, string m) => Take(MedPhysio_MarkToggle(id, m));
         public static bool Muscle2dOpen() => MedPhysio_Muscle2dOpen() == 1;
         public static void Muscle2dFrame(float dt) => MedPhysio_Muscle2dFrame(dt);
         // muscle section (MuscleApp.cs)
@@ -124,6 +143,15 @@ namespace MedAtlas.Sims
         public static void View2dClose() { }
         public static bool View2dPoll() => false;
         public static string PartCard(int h, string pid, string src) => null;
+        public static void LearnRect(float x, float y, float w, float h) { }
+        public static bool LearnQuiz(int h) => false;
+        public static bool LearnTap(string pid) => false;
+        public static bool LearnOpen() => false;
+        public static string LearnPoll() => "";
+        public static void LearnClose() { }
+        public static bool LearnTour(bool force) => false;
+        public static string Marks() => "{}";
+        public static string MarkToggle(string id, string m) => "";
         public static bool Muscle2dOpen() => false;
         public static void Muscle2dFrame(float dt) { }
         public static int MuscleOpen(string tab, bool phone) => -1;
