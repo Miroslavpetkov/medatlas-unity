@@ -14,7 +14,9 @@ namespace MedAtlas.Heart.EditorTools
         public const string LungsScenePath = "Assets/Heart/Scenes/Lungs.unity";
         public const string MenuScenePath = "Assets/Heart/Scenes/Menu.unity";
         public const string SimScenePath = "Assets/Heart/Scenes/Sim.unity";
-        static string[] AllScenes => new[] { MenuScenePath, ScenePath, LungsScenePath, SimScenePath };
+        // the old heart studio scene (Heart.unity) is not in the build any more: nothing opens it (the "Сърце" tab is the
+        // cardiac-cycle simulation); HeartApp stays, its BuildStudio() sets up every simulation's 3D studio
+        static string[] AllScenes => new[] { MenuScenePath, LungsScenePath, SimScenePath };
         const string MatDir = "Assets/Heart/Resources/Materials";
         const string PrefKey = "MedAtlas.Heart.SceneOpened.v1";
 
@@ -50,7 +52,7 @@ namespace MedAtlas.Heart.EditorTools
             var scenes = EditorBuildSettings.scenes;
             if (!File.Exists(MenuScenePath)) CreateAppScene<MedAtlas.Sims.MenuApp>(MenuScenePath, "MenuApp");
             if (!File.Exists(SimScenePath)) CreateAppScene<MedAtlas.Sims.SimApp>(SimScenePath, "SimApp");
-            if (scenes.Length != 4 || scenes[0].path != MenuScenePath)
+            if (scenes.Length != AllScenes.Length || scenes[0].path != MenuScenePath)
                 EditorBuildSettings.scenes = System.Array.ConvertAll(AllScenes, p => new EditorBuildSettingsScene(p, true));
         }
 

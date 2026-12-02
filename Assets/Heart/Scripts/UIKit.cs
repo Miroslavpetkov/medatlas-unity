@@ -153,6 +153,9 @@ namespace MedAtlas.Heart
             var handle = Rect("handle", handleArea, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(22, 22));
             var himg = handle.gameObject.AddComponent<Image>(); himg.sprite = circle; himg.color = Light ? Accent : Color.white;
             var s = rt.gameObject.AddComponent<Slider>();
+            // the Slider stretches the handle over the slider's height and adds its sizeDelta on top: keep it a 22-unit
+            // circle whatever the slider's height (it used to grow to ~42 and cover the label of the next row)
+            handle.sizeDelta = new Vector2(22, 22 - size.y);
             s.fillRect = fill; s.handleRect = handle; s.targetGraphic = himg; s.direction = UnityEngine.UI.Slider.Direction.LeftToRight;
             s.wholeNumbers = whole; s.minValue = min; s.maxValue = max; s.value = value;
             s.onValueChanged.AddListener(onChange);
