@@ -85,6 +85,9 @@ mergeInto(LibraryManager.library, {
   MedPhysio_View2dFrame: function (h, dt, playing) {
     window.MedPhysio.view2dFrame(h, dt, playing);
   },
+  MedPhysio_PartCard: function (h, pid, src) {
+    return stringToNewUTF8(window.MedPhysio.partCard(h, UTF8ToString(pid), UTF8ToString(src)) || '');
+  },
   MedPhysio_View2dPoll: function () {
     return (window.MedPhysio && window.MedPhysio.view2dPoll) ? window.MedPhysio.view2dPoll() : 0;
   },

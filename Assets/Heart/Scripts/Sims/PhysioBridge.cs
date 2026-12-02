@@ -37,6 +37,7 @@ namespace MedAtlas.Sims
         [DllImport("__Internal")] static extern void MedPhysio_View2dFrame(int h, float dt, int playing);
         [DllImport("__Internal")] static extern void MedPhysio_View2dClose();
         [DllImport("__Internal")] static extern int MedPhysio_View2dPoll();
+        [DllImport("__Internal")] static extern IntPtr MedPhysio_PartCard(int h, string pid, string src);
         [DllImport("__Internal")] static extern int MedPhysio_Muscle2dOpen();
         [DllImport("__Internal")] static extern void MedPhysio_Muscle2dFrame(float dt);
         [DllImport("__Internal")] static extern int MedPhysio_MuscleOpen(string tab, int phone);
@@ -80,6 +81,8 @@ namespace MedAtlas.Sims
         public static void View2dClose() => MedPhysio_View2dClose();
         /// <summary>True once after the student pressed "3D сцена" on the 2D layer.</summary>
         public static bool View2dPoll() => MedPhysio_View2dPoll() == 1;
+        /// <summary>The web part card for part pid: src "lec" (lectures) or "book" (textbook); JSON, see partcard.ts.</summary>
+        public static string PartCard(int h, string pid, string src) => Take(MedPhysio_PartCard(h, pid, src));
         public static bool Muscle2dOpen() => MedPhysio_Muscle2dOpen() == 1;
         public static void Muscle2dFrame(float dt) => MedPhysio_Muscle2dFrame(dt);
         // muscle section (MuscleApp.cs)
@@ -116,6 +119,7 @@ namespace MedAtlas.Sims
         public static void View2dFrame(int h, float dt, bool playing) { }
         public static void View2dClose() { }
         public static bool View2dPoll() => false;
+        public static string PartCard(int h, string pid, string src) => null;
         public static bool Muscle2dOpen() => false;
         public static void Muscle2dFrame(float dt) { }
         public static int MuscleOpen(string tab, bool phone) => -1;

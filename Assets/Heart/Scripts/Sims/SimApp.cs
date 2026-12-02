@@ -311,6 +311,7 @@ namespace MedAtlas.Sims
             bgc.renderMode = RenderMode.ScreenSpaceCamera; bgc.worldCamera = cam; bgc.planeDistance = 60f; bgc.sortingOrder = -100;
             var bgr = UIKit.Rect("bg", bgGo.transform, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
             var raw = bgr.gameObject.AddComponent<RawImage>(); raw.texture = HeartApp.RadialTexture(); raw.raycastTarget = false;
+            bgGo.layer = 5; bgr.gameObject.layer = 5;   // UI layer: the 2D mode keeps drawing only the backdrop
             var cgo = new GameObject("UI"); var canvas = cgo.AddComponent<Canvas>(); canvas.renderMode = RenderMode.ScreenSpaceOverlay; canvas.sortingOrder = 10;
             var sc = cgo.AddComponent<CanvasScaler>(); sc.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; sc.referenceResolution = new Vector2(1920, 1080); sc.matchWidthOrHeight = 0.6f;
             cgo.AddComponent<GraphicRaycaster>();
@@ -422,12 +423,15 @@ namespace MedAtlas.Sims
             string creditText = "Физиологичен модел: Med Simulation 3D. Само за обучение.";
             if (mirror != null) creditText += " 3D сцена: същата като в уеб версията; анатомия от Z-Anatomy (CC BY-SA 4.0) и BodyParts3D (CC BY 4.0).";
             else if (PackFor("", SelectedId) == "uterus") creditText += " Матка и яйчници: Human Reference Atlas, NIH 3D, по Visible Human (CC BY 4.0); маточните тръби са схематични.";
+            else if (organ != null || heart != null || lungs != null) creditText += " Анатомия: Z-Anatomy (CC BY-SA 4.0) и BodyParts3D (CC BY 4.0); 3D данните остават под CC BY-SA 4.0.";
             var credit = UIKit.Label(C, creditText, 11, new Color(1, 1, 1, 0.28f), null, TextAnchor.LowerCenter);
             var crt = credit.rectTransform; crt.anchorMin = crt.anchorMax = new Vector2(0.5f, 0); crt.pivot = new Vector2(0.5f, 0); crt.anchoredPosition = new Vector2(0, 4); crt.sizeDelta = new Vector2(1400, 18);
             layout = ResponsiveLayout.Attach(C, orbit, mirror != null ? 1f : packName == "brain" ? 2.5f : packName == "uterus" || packName == "male" ? 2.2f : 1.75f);   // wide packs need more room on a tall phone screen
             layout.LandscapeOffsetX = 0.03f + viewShiftX;
             // tap a part of the 3D scene for its name, Latin name, description and function (the model's parts list)
             picker = PartPicker.Attach(gameObject, cam, C, def.ContainsKey("parts") ? MiniJson.L(def["parts"]) : null);
+            // the web card: "Лекции | Учебник" (МУ Плевен lectures or the textbook side), live numbers, "Още"
+            picker.CardData = (pid, src) => PhysioBridge.PartCard(handle, pid, src);
             // parts that also do something when tapped (the auscultation points move the stethoscope there), as on the web
             var partActs = def.ContainsKey("partActions") ? MiniJson.O(def["partActions"]) : null;
             if (partActs != null && partActs.Count > 0)
