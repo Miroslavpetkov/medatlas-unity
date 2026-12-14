@@ -424,7 +424,7 @@ namespace MedAtlas.Sims
             BuildScenarioPanel(); BuildParamPanel(); BuildLearnPanel();
             if (heart == null && lungs == null && organ == null && mirror == null)
                 UIKit.LabelAt(C, "3D визуализацията за тази тема предстои", 18, new Color(1, 1, 1, 0.22f), new Vector2(560, -520), new Vector2(700, 30), UIKit.Italic, TextAnchor.UpperCenter);
-            string creditText = "Физиологичен модел: Med Simulation 3D. Само за обучение.";
+            string creditText = "Физиологичен модел: MedAtlas 3D. Само за обучение.";
             if (mirror != null) creditText += " 3D сцена: същата като в уеб версията; анатомия от Z-Anatomy (CC BY-SA 4.0) и BodyParts3D (CC BY 4.0).";
             else if (PackFor("", SelectedId) == "uterus") creditText += " Матка и яйчници: Human Reference Atlas, NIH 3D, по Visible Human (CC BY 4.0); маточните тръби са схематични.";
             else if (organ != null || heart != null || lungs != null) creditText += " Анатомия: Z-Anatomy (CC BY-SA 4.0) и BodyParts3D (CC BY 4.0); 3D данните остават под CC BY-SA 4.0.";
